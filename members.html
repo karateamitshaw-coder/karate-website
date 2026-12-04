@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statewise Members</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8">
+
+    <!-- Header -->
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between mb-8 bg-white p-4 rounded-lg shadow-sm gap-4">
+        <img src="logo.png" alt="Logo" class="h-16 object-contain" onerror="this.style.display='none'">
+        <h1 class="text-3xl font-bold text-gray-800">Statewise Members</h1>
+        <div class="flex space-x-2">
+            <a href="index.html" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded text-sm transition">Search Portal</a>
+            <a href="admin.html" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded text-sm transition">Admin Login</a>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto space-y-6">
+        <!-- Filter Bar -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <form id="filterForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label class="block text-gray-600 text-sm font-medium mb-1">Country</label>
+                    <select id="country" class="w-full px-3 py-2 border rounded bg-white">
+                        <option value="">All Countries</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-600 text-sm font-medium mb-1">State</label>
+                    <select id="state" class="w-full px-3 py-2 border rounded bg-white">
+                        <option value="">All States</option>
+                    </select>
+                </div>
+                <button id="filterBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded disabled:opacity-50">Filter Members</button>
+            </form>
+        </div>
+
+        <!-- Members Grid -->
+        <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+        <p id="noMembers" class="text-center text-gray-500 hidden">No members found.</p>
+    </div>
+
+    <script>
+        const API_URL = "karate-api.karateamitshaw.workers.dev"; 
+        let countriesData = [];
+
+        async function loadCountries() {
+            const res = await fetch("https://countriesnow.space/api/v0.1/countries/states");
+            const json = await res.json();
+            countriesData = json.data;
+            const cSelect = document.getElementById('country');
+            countriesData.forEach(c => cSelect.innerHTML += `<option value="${c.name}">${c.name}</option>`);
+            cSelect.addEventListener('change', (e) => {
+                const sSelect = document.getElementById('state');
+                sSelect.innerHTML = '<option value="">All States</option>';
+                const found = countriesData.find(c => c.name === e.target.value);
+                if (found) found.states.forEach(s => sSelect.innerHTML += `<option value="${s.name}">${s.name}</option>`);
+            });
+        }
+
+        async function fetchMembers() {
+            const btn = document.getElementById('filterBtn');
+            btn.disabled = true; btn.innerText = "Loading...";
+            const params = new URLSearchParams();
+            const country = document.getElementById('country').value;
+            const state = document.getElementById('state').value;
+            if (country) params.append('country', country);
+            if (state) params.append('state', state);
+
+            try {
+                const res = await fetch(`${API_URL}/members?${params.toString()}`);
+                const data = await res.json();
+                const grid = document.getElementById('membersGrid');
+                const noMem = document.getElementById('noMembers');
+                grid.innerHTML = "";
+
+                if (data.length === 0) {
+                    noMem.classList.remove('hidden');
+                } else {
+                    noMem.classList.add('hidden');
+                    data.forEach(m => {
+                        const imgSrc = m.image_key ? `${API_URL}/image/${encodeURIComponent(m.image_key)}` : 'https://via.placeholder.com/300x300?text=No+Photo';
+                        grid.innerHTML += `
+                            <div class="bg-white rounded-lg shadow-md overflow-hidden flex flex-col">
+                                <img src="${imgSrc}" alt="${m.name}" class="w-full h-56 object-cover bg-gray-200">
+                                <div class="p-4 flex-1 flex flex-col justify-between">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">${m.name}</h3>
+                                        <p class="text-indigo-600 font-semibold text-sm">${m.position}</p>
+                                    </div>
+                                    <p class="text-gray-500 text-xs mt-3">${m.state}, ${m.country}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Filter Members";
+            }
+        }
+
+        document.getElementById('filterForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            fetchMembers();
+        });
+
+        loadCountries();
+        fetchMembers(); // Load all members on initial page visit
+    </script>
+</body>
+</html>
