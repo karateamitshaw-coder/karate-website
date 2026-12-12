@@ -14,7 +14,7 @@
         <img src="logo.png" alt="Logo" class="h-16 object-contain" onerror="this.style.display='none'">
         <h1 class="text-3xl font-bold text-gray-800">Member Portal</h1>
         <div class="flex space-x-2">
-            <a href="members.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded text-sm transition">Statewise Members</a>
+            <a href="members/" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded text-sm transition">Statewise Members</a>
             <a href="admin.html" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded text-sm transition">Admin Login</a>
         </div>
     </div>
@@ -48,13 +48,20 @@
                             <option value="Black Belt Dan-9">Black Belt Dan-9</option>
                             <option value="Black Belt Dan-10">Black Belt Dan-10</option>
                             <option value="Coach">Coach</option>
-                            <option value="Official">Official</option><option value="Judge">Judge</option>
-                            <option value="Referee">Referee</option><option value="Sensei">Sensei</option>
-                            <option value="Shihan">Shihan</option><option value="Renshi">Renshi</option>
-                            <option value="Kyoshi">Kyoshi</option><option value="Hanshi">Hanshi</option>
-                            <option value="Meijin">Meijin</option><option value="Soke">Soke</option>
-                            <option value="Sosai">Sosai</option><option value="Kancho">Kancho</option>
-                            <option value="Kaicho">Kaicho</option><option value="Shuseki Shihan">Shuseki Shihan</option>
+                            <option value="Official">Official</option>
+                            <option value="Judge">Judge</option>
+                            <option value="Referee">Referee</option>
+                            <option value="Sensei">Sensei</option>
+                            <option value="Shihan">Shihan</option>
+                            <option value="Renshi">Renshi</option>
+                            <option value="Kyoshi">Kyoshi</option>
+                            <option value="Hanshi">Hanshi</option>
+                            <option value="Meijin">Meijin</option>
+                            <option value="Soke">Soke</option>
+                            <option value="Sosai">Sosai</option>
+                            <option value="Kancho">Kancho</option>
+                            <option value="Kaicho">Kaicho</option>
+                            <option value="Shuseki Shihan">Shuseki Shihan</option>
                         </select>
                     </div>
                     <div>
@@ -106,7 +113,7 @@
     </div>
 
     <script>
-        const API_URL = "https://karate-api.karateamitshaw.workers.dev"; 
+        const API_URL = "https://karate-api.karateamitshaw.workers.dev";
         let countriesData = [];
 
         async function loadCountries() {
@@ -176,12 +183,18 @@
         document.getElementById('btnDownloadPdf').addEventListener('click', () => {
             const el = document.getElementById('printableTable');
             const header = document.getElementById('pdfHeader');
-            header.classList.remove('hidden'); el.classList.remove('overflow-x-auto');
+            header.classList.remove('hidden');
+            el.classList.remove('overflow-x-auto');
             html2pdf().set({
-                margin: 0.5, filename: 'Search_Results.pdf', image: { type: 'jpeg', quality: 0.98 },
+                margin: 0.5,
+                filename: 'Search_Results.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, scrollY: 0, scrollX: 0 },
                 jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
-            }).from(el).save().then(() => { header.classList.add('hidden'); el.classList.add('overflow-x-auto'); });
+            }).from(el).save().then(() => {
+                header.classList.add('hidden');
+                el.classList.add('overflow-x-auto');
+            });
         });
     </script>
 </body>
